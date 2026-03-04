@@ -1,0 +1,21 @@
+<div class="wrap">
+  <div class="card">
+    <h1>Login</h1>
+
+    <label>
+      Username
+      <input [(ngModel)]="username" autocomplete="username" />
+    </label>
+
+    <label>
+      Password
+      <input [(ngModel)]="password" type="password" autocomplete="current-password" />
+    </label>
+
+    <button (click)="submit()" [disabled]="loading">
+      {{ loading ? 'Signing in...' : 'Sign In' }}
+    </button>
+
+    <div class="error" *ngIf="error">{{ error }}</div>
+  </div>
+</div>

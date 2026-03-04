@@ -1,0 +1,101 @@
+<div class="page">
+  <header class="topbar">
+    <div class="title">Startup Simulator</div>
+    <button class="link" (click)="logout()">Logout</button>
+  </header>
+
+  <div class="error" *ngIf="error">{{ error }}</div>
+
+  <div class="grid" *ngIf="state as s">
+    <!-- Decision Panel -->
+    <section class="card">
+      <h2>Quarterly Decisions</h2>
+
+      <div class="form">
+        <label>Unit Price
+          <input type="number" [(ngModel)]="price" />
+        </label>
+
+        <label>New Engineers to Hire
+          <input type="number" [(ngModel)]="hireEngineers" />
+        </label>
+
+        <label>New Sales to Hire
+          <input type="number" [(ngModel)]="hireSales" />
+        </label>
+
+        <label>Salary (% of industry avg)
+          <input type="number" [(ngModel)]="salaryPct" />
+        </label>
+
+        <button (click)="advance()" [disabled]="loading || s.gameOver">
+          {{ s.gameOver ? 'Game Over' : (loading ? 'Advancing...' : 'Advance Turn') }}
+        </button>
+      </div>
+
+      <div class="status" *ngIf="s.gameOver">
+        <div *ngIf="s.win" class="win">✅ You won! Cumulative profit: {{ s.cumulativeProfit | number }}</div>
+        <div *ngIf="!s.win" class="lose">💀 Bankrupt (cash reached 0)</div>
+      </div>
+    </section>
+
+    <!-- Dashboard -->
+    <section class="card">
+      <h2>Dashboard</h2>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">Quarter</div>
+          <div class="v">Y{{ s.simYear }} Q{{ s.quarter }}</div>
+        </div>
+        <div class="metric">
+          <div class="k">Cash</div>
+          <div class="v">${{ s.cash | number }}</div>
+        </div>
+        <div class="metric">
+          <div class="k">Revenue (last)</div>
+          <div class="v">${{ s.lastRevenue | number }}</div>
+        </div>
+        <div class="metric">
+          <div class="k">Net Income (last)</div>
+          <div class="v">${{ s.lastNetIncome | number }}</div>
+        </div>
+        <div class="metric">
+          <div class="k">Headcount</div>
+          <div class="v">{{ s.engineers }} Eng / {{ s.salesStaff }} Sales</div>
+        </div>
+        <div class="metric">
+          <div class="k">Quality</div>
+          <div class="v">{{ s.quality | number:'1.0-1' }}</div>
+        </div>
+      </div>
+
+      <h3>Last 4 Quarters</h3>
+      <table class="table" *ngIf="s.last4?.length">
+        <thead>
+          <tr>
+            <th>Period</th><th>Price</th><th>Units</th><th>Revenue</th><th>Net</th><th>Cash</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let h of s.last4">
+            <td>Y{{h.simYear}} Q{{h.quarter}}</td>
+            <td>${{h.price | number}}</td>
+            <td>{{h.units}}</td>
+            <td>${{h.revenue | number}}</td>
+            <td>${{h.netIncome | number}}</td>
+            <td>${{h.cashEnd | number}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Office Visualization -->
+    <section class="card full">
+      <h2>Office</h2>
+      <app-office-viz [engineers]="s.engineers" [sales]="s.salesStaff"></app-office-viz>
+    </section>
+  </div>
+
+  <div class="loading" *ngIf="loading && !state">Loading...</div>
+</div>
